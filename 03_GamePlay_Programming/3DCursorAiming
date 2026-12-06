@@ -1,0 +1,81 @@
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody), typeof(PlayerInputReader))]
+public class CursorAiming : MonoBehaviour
+{
+    [Header("Cursor")]
+    [SerializeField] private LayerMask groundLayer;
+    [SerializeField] private Camera viewCamera;
+    //Ray를 만들기 위해 Camera.main.ScreenPointToRay함수를 쓰기 위해 작성.
+    [SerializeField] private float rayDistance = 100f;
+    //커서에 필요한 변수들 선언. groundLayer와 rayDistance는 이후 Raycast쓸 때 활용할 예정.
+    
+    private Rigidbody body;
+    private PlayerInputReader input;
+    private Vector3 aimDirection;
+
+    private void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+        input = GetComponent<PlayerInputReader>();
+        aimDirection = Vector3.ProjectOnPlane(transform.forward, Vector3.up);
+        //aimDirection이 정면을 방향을 바라보도록 시작할 때 초기화.
+
+        if (viewCamera == null)
+        {
+            viewCamera = Camera.main;
+        }
+        if(viewCamera == null)
+        {
+            Debug.LogError("메인카메라가 존재하지 않습니다.", this);
+            enabled = false;
+        }
+        //방어코드(null Check)
+    }
+
+//TryGetPointerPosition
+    private void Update()
+    {
+        if(!input.TryGetPointerPosition(out Vector2 position))
+        {
+            return;
+        }
+
+        Ray ray = viewCamera.ScreenPointToRay(position);
+        
+        if(Physics.Raycast(ray, out RaycastHit hit, rayDistance, groundLayer, QueryTriggerInteraction.Ignore))
+            //QueryTriggerInteraction.Ignore를 쓰는 이유를 공부해야함.!! : 이벤트 발생용으로 만들어둔 투명한 IsTrigger 콜라이더를 레이캐스트가 바닥으로 오인하지 않도록 만들어줌.
+        {
+            Vector3 direction = hit.point - body.position;
+            direction.y = 0f; //초기화 깜빡하면 안된다.(상하의 기울어짐을 방지함.)
+
+            if(direction.sqrMagnitude > 0.001f)
+            {
+                aimDirection = direction.normalized;
+            }
+        }
+
+        
+    }
+
+    private void FixedUpdate()
+    {
+        body.MoveRotation(Quaternion.LookRotation(aimDirection, Vector3.up));
+    }
+}
+
+//헷갈려서 따로 뺀 부분.
+
+using UnityEngine.InputSystem은 Mouse의 활용이 가능하게 만들어줌.
+
+InputReader스크립트에서 작성한 bool TryGetPointerPosition(out Vector2 position) 메서드의 구현
+public bool TryGetPointerPosition(out Vector2 position){
+   var mouse = Mouse.current;
+   if(mouse == null){
+      position = Vector2.zero;
+      return false;
+   }
+   position = mouse.position.ReadValue();
+   return true;
+}
+
