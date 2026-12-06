@@ -1,0 +1,45 @@
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody), typeof(SphereCollider))]
+public class BulletProjectile : MonoBehaviour
+{
+    //총알 속도 및 유지 시간 설정.
+    [Header("Bullet Settings")]
+    [SerializeField] private float speed = 6f;
+    [SerializeField] private float lifeTime = 6f;
+
+    private Rigidbody body;
+
+    private void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+    }
+
+    //탄알 생성후 날라가는 방향 설정.(방향 입력값이 굉장히 작으면 총알 자동 파괴)
+    public void Launch(Vector3 direction)
+    {
+        direction.y = 0f; //y값 초기화.
+
+        if (direction.sqrMagnitude < 0.001f) //bullet 발사 자체적으로도 제한 걸어둠. 생성에도 제한걸려있음.
+        {
+            Destroy(gameObject);
+            return;
+        }
+
+        body.linearVelocity = direction.normalized * speed;
+
+        Destroy(gameObject, lifeTime);
+    }
+
+    //탄알과 충돌하는 것을 OnTriggerEnter와 Collider 입력을 받음으로서 해결.
+    //비교하는 Tag는 Player, Player와 닿으면 경고 및, 총알 소멸.
+    private void OnTriggerEnter(Collider other)
+    {
+        if (other.CompareTag("Player"))
+        {
+            Debug.LogWarning("Player Hit!");
+        }
+
+        Destroy(gameObject);
+    }
+}
