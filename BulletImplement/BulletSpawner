@@ -1,0 +1,66 @@
+using UnityEngine;
+
+public class BulletSpawner : MonoBehaviour
+{
+    [Header("Bullet")]
+    [SerializeField] private BulletProjectile bulletPrefab;
+//총알
+    [Header("Target")]
+    [SerializeField] private Transform target;
+//목표
+    [Header("FirePoint")]
+    [SerializeField] private Transform firePoint;
+//발사지점
+    [Header("Spawn Settings")]
+    [SerializeField] private float spawnInterval = 1.5f;
+//스폰세팅(스폰간격설정)
+    private float spawnTimer;
+    //spawnTimer에 계속 Time.deltaTime을 update마다 더하다가 if문을 통해 spawninterval과 값 비교후 크면 간격값을 빼고, 총알 스폰();
+
+    private void Awake()
+    {
+        if(bulletPrefab == null || target == null || firePoint == null)
+        {
+            Debug.LogError("BulletSpawner의 참조가 설정되지 않았습니다.", this);
+            enabled = false;
+            return;
+        }
+    }
+
+    //스폰 타이머에 프레임 시간을 추가하여, 스폰 간격 시간과 비교후 총알 생성.
+    private void Update()
+    {
+        spawnTimer += Time.deltaTime;
+        if(spawnTimer >= spawnInterval)
+        {
+            spawnTimer -= spawnInterval;
+            SpawnBullet();
+        }
+    }
+
+    //총알 생성 메서드(target포지션과 fire포지션의 차로 계산. y높이는 똑같게 먼저 만들고.)
+    private void SpawnBullet()
+    {
+        Vector3 targetPosition = target.position;
+        targetPosition.y = firePoint.position.y;
+        Vector3 direction = targetPosition - firePoint.position;
+
+        if(direction.sqrMagnitude < 0.001f)
+        {
+            return; //총알 생성하지 않겠다는거.
+        }
+
+        direction = direction.normalized;
+        //normalized를 통해 방향벡터화.
+        BulletProjectile bullet = Instantiate(bulletPrefab, firePoint.position, Quaternion.LookRotation(direction));
+        //Instantiate(타입, 위치, 방향); 실제 객체 생성.
+        bullet.Launch(direction);
+        //direction방향으로 발사. direction = 타겟 위치 - 발사 위치
+    }
+
+    private void OnValidate()
+    {
+        spawnInterval = Mathf.Max(0.1f, spawnInterval);
+    }
+    // spawninterval이 0이나 음수가 되면 무제한적으로 총알이 발사되므로 내부에서 제한하는 코드**
+}
