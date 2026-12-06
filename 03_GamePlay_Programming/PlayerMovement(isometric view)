@@ -62,9 +62,10 @@ public class PlayerMove : MonoBehaviour
     {
         Vector3 cameraForward = Vector3.ProjectOnPlane(viewCamera.transform.forward, Vector3.up).normalized;
         Vector3 cameraRight = Vector3.ProjectOnPlane(viewCamera.transform.right, Vector3.up).normalized;
+        //카메라 시점 방향 벡터 정규화(ProjectOnPlane, normalized 이용)
         Vector3 direction = cameraForward * input.moveInput.y + cameraRight * input.moveInput.x;
         Vector3 targetDirection = Vector3.ClampMagnitude(direction, 1f);
-
+        //moveInput = moveAction.ReadValue<Vector2>();으로 moveAction = InputSystem.actions.FindAction("Player/Move");
         body.linearVelocity = new Vector3(targetDirection.x * moveSpeed, body.linearVelocity.y, targetDirection.z * moveSpeed);
     }
 
