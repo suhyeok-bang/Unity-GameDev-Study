@@ -1,0 +1,77 @@
+using UnityEngine;
+
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(Rigidbody), typeof(PlayerInputReader))]
+public class PlayerMove : MonoBehaviour
+{
+    [Header("move")]
+    [SerializeField] private float moveSpeed;
+
+    [Header("jump")]
+    [SerializeField] private float jumpSpeed;
+
+    [Header("camera")]
+    [SerializeField] private Camera viewCamera;
+
+    [Header("GroundCheck")]
+    [SerializeField] private Transform groundCheck;
+    [SerializeField] private float gorundCheckRadious;
+    [SerializeField] private LayerMask gorundLayer;
+
+    private Rigidbody body;
+    private PlayerInputReader input;
+    private bool isGrounded;
+
+    private void Awake()
+    {
+        body = GetComponent<Rigidbody>();
+        input = GetComponent<PlayerInputReader>();
+
+        if(viewCamera == null)
+        {
+            viewCamera = Camera.main;
+        }
+
+        if(viewCamera == null || groundCheck == null)
+        {
+            Debug.LogError("viewCamera나 groundCheck에 컴포넌트를 할당하세요.", this);
+            enabled = false;
+        }
+    }
+
+    private void Update()
+    {
+        if (!isGrounded)
+        {
+            input.ConsumJumpRequested();
+        }
+    }
+
+    private void FixedUpdate()
+    {
+        Move();
+        isGrounded = Physics.CheckSphere(groundCheck.position, gorundCheckRadious, gorundLayer, QueryTriggerInteraction.Ignore);
+        if(isGrounded && input.ConsumJumpRequested())
+        {
+            Jump();
+        }
+    }
+
+    private void Move()
+    {
+        Vector3 cameraForward = Vector3.ProjectOnPlane(viewCamera.transform.forward, Vector3.up).normalized;
+        Vector3 cameraRight = Vector3.ProjectOnPlane(viewCamera.transform.right, Vector3.up).normalized;
+        Vector3 direction = cameraForward * input.moveInput.y + cameraRight * input.moveInput.x;
+        Vector3 targetDirection = Vector3.ClampMagnitude(direction, 1f);
+
+        body.linearVelocity = new Vector3(targetDirection.x * moveSpeed, body.linearVelocity.y, targetDirection.z * moveSpeed);
+    }
+
+    private void Jump()
+    {
+        body.linearVelocity = new Vector3(body.linearVelocity.x, 0f, body.linearVelocity.z);
+
+        body.AddForce(Vector3.up * jumpSpeed, ForceMode.Impulse);
+    }
+}
