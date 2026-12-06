@@ -1,0 +1,69 @@
+using System.Runtime.CompilerServices;
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(Rigidbody))]
+public class PlayerInput : MonoBehaviour
+{
+    private InputAction moveAction;
+    private InputAction jumpAction;
+    private bool jumpRequested;
+    public Vector2 moveInput { get; private set; }
+
+    private void Awake()
+    {
+        var actions = InputSystem.actions;
+        if (actions == null)
+        {
+            Debug.LogError("Project-wide Actions가 존재하지 않습니다.", this);
+            enabled = false;
+            return;
+        }
+
+        moveAction = actions.FindAction("Player/Move");
+        jumpAction = actions.FindAction("Player/Jump");
+        if (moveAction == null || jumpAction == null)
+        {
+            Debug.LogError("actions에서 Player/Move, Player/Jump가 존재하지 않습니다.", this);
+            enabled = false;
+        }
+    }
+
+    private void Update()
+    {
+        moveInput = moveAction.ReadValue<Vector2>();
+        if (jumpAction.WasPressedThisFrame())
+        {
+            jumpRequested = true;
+        }
+    }
+
+    //객체 비활성화 될 시 입력받은 값 초기화(moveInput과 jumpRequested만 초기화하면 됨.)
+    private void OnDisable()
+    {
+        moveInput = Vector2.zero;
+        jumpRequested = false;
+    }
+
+    //점프 요청을 소비하는 메서드를 만듬. (jumpRequested를 받음 후 동시에 초기화)
+    public bool ConsumJumpRequested()
+    {
+        bool requested = jumpRequested;
+        jumpRequested = false;
+        return requested;
+    }
+
+    //마우스 포인터의 위치를 받아옴.(추후 마우스 포인터의 위치를 바탕으로 ray생성 후 raycast로 aimDirection에 값 할당할거.)
+    public bool TryGetPointerPosition(out Vector2 position)
+    {
+        var mouse = Mouse.current;
+        if(mouse == null || !isActiveAndEnabled)
+        {
+            position = Vector2.zero;
+            return false;
+        }
+        position = mouse.position.ReadValue();
+        return true;
+    }
+
+}
