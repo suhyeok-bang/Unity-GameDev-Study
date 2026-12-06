@@ -1,0 +1,50 @@
+using UnityEngine;
+
+[RequireComponent(typeof(Rigidbody))]
+public class CannonRotate : MonoBehaviour
+{
+    //대포 회전의 구현에 있어 할당시켜야하는 것.(Player
+    [Header("CannonRotate")]
+    [SerializeField] private Transform player;
+    [SerializeField] private Transform centerPosition;
+
+    //회전의 구현을 진행하기 위한 변수
+    private Rigidbody cannon;
+    Vector3 cannonDirection;
+
+    //회전의 구현 진행.
+
+    private void Awake()
+    {
+        cannon = GetComponent<Rigidbody>();
+        
+        if(centerPosition == null || player == null)
+        {
+            Debug.LogError("CannonAiming스크립트의 참조 설정을 진행해주세요.", this);
+            enabled = false;
+        }
+    }
+
+    private void Update()
+    {
+        Vector3 playerDirection = player.position;
+        Vector3 cannonPosition = centerPosition.position;
+        Vector3 targetDirection = playerDirection - cannonPosition;
+        targetDirection.y = 0f;
+
+        if(targetDirection.sqrMagnitude < 0.001f)
+        {
+            return;
+        }
+        cannonDirection = targetDirection.normalized;
+    }
+
+    private void FixedUpdate()
+    {
+        if (cannonDirection.sqrMagnitude < 0.001f)
+        {
+            return;
+        }
+        cannon.MoveRotation(Quaternion.LookRotation(cannonDirection, Vector3.up));
+    }
+}
