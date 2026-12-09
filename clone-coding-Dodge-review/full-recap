@@ -24,6 +24,7 @@ GameManager.cs
 3. 기억나는 구조.
 PlayerMovement를 위해서는 Raycast의 활용과 RaycastHit, 추가로 Vector3.OnProjection(?)의 이용, 마지막으로 InputSystem을 바탕으로
 Player/Move와 Player/Jump를 할당받는 것이 가장 중요. (키입력을 좀 더 자유롭게 설정.)
+여기서 OnProjection을 바탕으로 카메라 시점 기준으로 상하 좌우의 벡터를 구현함.(OnProjection(Camera.current.transform.forward, vector3.up))
 
 CursorAiming에서 가장 중요한 부분은 벡터차를 이용해 플레이어가 커서를 바라보게 하는 것의 구현이다.
 InputSystem을 넣어둔 InputReader에서 Mouse.current를 할당시켜 Mouse.current.ReadValue();를 통해 vector2값을 입력받고, 이를 
@@ -37,14 +38,18 @@ PlayerHeart에서는 hp의 구현 및, 데미지를 입는 함수와 isDead의 �
 
 BulletProjectile에서는 총알의 방향 구현, 데미지 결정, linearlity를 통한 이동 구현.(y축 높이 초기화)
 (데미지를 주기 위해 해야할 것. -> PlayerHeart의 참조를 받아 데미지 주는 함수 실행 -> Dead판정도 함께 진행 후 SetActive진행.)
-BulletSpawner에서는 Bullet 프리펩을 받아 생성하는 
+BulletSpawner에서는 Bullet 프리펩을 받아 생성하는 BulletSpawn메서드와 생성 주기를 계산하는 방식들을 구현.
+Random.Range(,)로 구현하거나, 직접 설정하거나.
+SpawnerRotator가 외관을 가지고 있다면 Player캐릭터를 바라보게끔, 똑같이 aimDirection형태로 구현해서 회전시키기.
+
+GameManager는 UI텍스트와 Die()메서드와 다시 게임을 시작하게끔 Scene을 다시 불러옴. 
+
+나머지는 직접 스크립트를 구현하며 막히는 부분 정리 후, 개념 다지는 시간 가지기.
 
 
 *복습 진행할 예정인 날들.
 
-당일: 
- 
-다음 날: 
+당일(12/10): 
 
 7일 후(2026/12/16): 
  
