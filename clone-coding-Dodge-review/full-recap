@@ -1,1 +1,53 @@
-1.
+Dodge clone-coding 학습 기록
+
+1. 아이소메트릭 뷰의 이동 구현 및, 탄알 회피 및 생성 구현.(탄막게임)
+
+2. 필요 스크립트.
+
+Player 
+ㄴ PlayerMovement.cs
+ㄴ CursorAiming.cs
+ㄴ PlayerInputReader.cs
+ㄴ PlayerHeart.cs
+
+Bullet
+ㄴ BulletProjectile.cs
+ㄴ BulletSpawner.cs
+ㄴ SpawnerRotator.cs
+
+GameManager.cs
+
+위의 스크립트들을 통해 구현하였음.
+
+추가로 SampleScene을 다시 불러옴으로서 재시작을 구현함.
+
+3. 기억나는 구조.
+PlayerMovement를 위해서는 Raycast의 활용과 RaycastHit, 추가로 Vector3.OnProjection(?)의 이용, 마지막으로 InputSystem을 바탕으로
+Player/Move와 Player/Jump를 할당받는 것이 가장 중요. (키입력을 좀 더 자유롭게 설정.)
+
+CursorAiming에서 가장 중요한 부분은 벡터차를 이용해 플레이어가 커서를 바라보게 하는 것의 구현이다.
+InputSystem을 넣어둔 InputReader에서 Mouse.current를 할당시켜 Mouse.current.ReadValue();를 통해 vector2값을 입력받고, 이를 
+OnScreenToRay(?)같은 메서드로 Ray 타입에 적용시켜 Raycast를 바탕으로 CursorAiming을 구현함.
+그 aimDirection을 Quaternion.LookRotation(aimDirection, vector3.up);을 기반으로 Player.MoveRotation(Quaternion.LookRotation(aimDirection, vector3.up))을 통해 회전시킨다.
+
+PlayerInputReader에서는 JumpRequested와 MoveInput을 갱신해주고, 따로 입력 요청이 있다면 마우스의 위치를 받아오는 TryGetPointerPosition()메서드를 public으로
+{get; private set;}으로 원하는 값을 읽도록 하게끔만 설정.
+
+PlayerHeart에서는 hp의 구현 및, 데미지를 입는 함수와 isDead의 판정 진행, Die()메서드의 구현? - 플레이어의 생명과 관련된 것들 정리.
+
+BulletProjectile에서는 총알의 방향 구현, 데미지 결정, linearlity를 통한 이동 구현.(y축 높이 초기화)
+(데미지를 주기 위해 해야할 것. -> PlayerHeart의 참조를 받아 데미지 주는 함수 실행 -> Dead판정도 함께 진행 후 SetActive진행.)
+BulletSpawner에서는 Bullet 프리펩을 받아 생성하는 
+
+
+*복습 진행할 예정인 날들.
+
+당일: 
+ 
+다음 날: 
+
+7일 후(2026/12/16): 
+ 
+14일 후(2026/12/23): 
+
+30일 후(2026/1/27): 
