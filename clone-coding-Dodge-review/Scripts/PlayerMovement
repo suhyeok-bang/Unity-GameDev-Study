@@ -1,0 +1,89 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+[RequireComponent(typeof(Rigidbody), typeof(PlayerInputReader))]
+public class PlayerMovement : MonoBehaviour{
+    //이동속도 변수
+    [Header("Move")]
+    [SerializeField] private float moveSpeed = 5f;
+    //점프속도
+    [Header("Jump")]
+    [SerializeField] private float jumpSpeed = 8f;
+    //땅에 닿아있는지 확인 (Physics.CheckSphere)
+    [Header("GroundCheck")]
+    [SerializeField] private Transform groundCheck;
+    [SerializeField] private float groundCheckRadious = 0.2f;
+    [SerializeField] private LayerMask groundLayer;
+    //카메라 시점으로 이동 구현(WASD를 카메라 시점으로)
+    [Header("Camera")]
+    [SerializeField] private Camera viewCamera;
+
+    //그 외 이동 구현에 필요하여 정의한 변수들.
+    private bool isGrounded;
+    private PlayerInputReader player;
+    private Rigidbody body;
+
+    private void Awake(){
+        body = GetComponent<Rigidbody>();
+        player = GetComponent<PlayerInputReader>();
+
+        if(viewCamera == null){
+           viewCamera = Camera.main;
+        }
+
+        if(groundCheck == null || viewCamera == null){
+            Debug.LogError("PlayerMovement참조 설정을 진행하세요. 혹은 mainCamera가 존재하지 않습니다.");
+            enabled = false;
+            return;
+        }
+    }
+
+    //공중에서 입력이 미리 되어, 땅에 닿자마자 다시 점프하는 것을 방지하기 위해 매 프레임마다 공중에 있는 경우 Jump를 소모해준다.
+    //isGrounded의 판정이 FixedUpdate에서 이루어지지만 일단은 이런 형태로 동작시키는 것이 베스트라고 생각함.
+    private void Update(){
+        if(!isGrounded){
+            player.ConsumJumpRequested();
+        }
+    }
+    
+    //물리 이동의 구현은 FixedUpdate에서.
+    private void FixedUpdate(){
+        Move();
+
+        isGrounded = Physics.CheckSphere(groundCheck.position, groundCheckRadious, groundLayer, QueryTriggerInteraction.ignore);
+
+        if(isGrounded && player.ConsumJumpRequested()){
+            Jump();
+        }
+    }
+
+    //점프 동작의 구현. (AddForce, ForceMode.Impulse통해서)
+    private void Jump(){
+        body.linearVelocity = new Vector3(body.linearVelocity.x, 0f, body.linearVelocity.z);
+        body.AddForce(Vector3.up * jumpSpeed, ForceMode.Impulse);
+    }
+
+    //이동 구현(카메라 시점을 기준으로 움직이도록 함.)
+    private void Move(){
+        Vector3 CameraForward = Vector3.ProjectOnPlane(viewCamera.transform.forward, Vector3.up).Normalized();
+        Vector3 CameraRight = Vector3.ProjectOnPlane(viewCamera.transform.right, Vector3.up).Normalized();
+        
+        Vector3 direction = CameraForward * player.moveInput.y + CameraRight * player.moveInput.x;
+        direction.y = 0f;
+        Vector3 targetDirection = direction;
+        if(targetDirection.sqrMagnitude > 1f){
+           targetDirection.Normalized();
+        }
+
+        body.linearVelocity = new Vector3(targetDirection.x * moveSpeed, body.linearVelocity.y, targetDirection.z * moveSpeed);
+    }
+
+}
+
+//수정한 부분이 존재.
+        if(targetDirection.sqrMagnitude > 1f){
+           targetDirection.Normalized();
+        }
+이 부분을 추가하여 미세 입력값을 유지할 수 있도록 하였음.
+
+추가로 OnProjection이라고 잘못 쓴 메서드를 ProjectOnPlane으로 바르게 수정함.
