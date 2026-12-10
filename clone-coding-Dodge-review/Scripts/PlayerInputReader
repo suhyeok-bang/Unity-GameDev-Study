@@ -1,0 +1,62 @@
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+public class PlayerInputReader : MonoBehaviour{
+
+    //필요한 변수들 선언.(움직임의 구현을 위함)
+    private InputAction moveAction;
+    private InputAction jumpAction;
+    private bool jumpRequested;
+    public Vector2 MoveInput {get; private set;}
+
+    //가드절로 여러 상황에서의 오류 방지.
+    private void Awake(){
+        var actions = InputSystem.actions;
+        if(actions == null){
+            Debug.LogError("Project-wide-actions가 존재하지 않습니다.");
+            enabled = false;
+            return;
+        }
+
+        moveAction = actions.FindAction("Player/Move");
+        jumpAction = actions.FindAction("Player/Jump");
+
+        if(moveAction == null || jumpAction == null){
+            Debug.LogError("Actions에 Player/Move, Player/Jump가 존재하지 않습니다.");
+            enabled = false;
+            return;
+        }
+    }
+
+
+    //매 프레임마다 입력 감지, 점프 감지(점프는 입력된 값이 빠른 프레임에 의해 사라지지 않도록, jumpRequested에 값 저장해두기.)
+    private void Update(){
+        MoveInput = moveAction.ReadValue<Vector2>();
+        if(jumpAction.WasPressedThisFrame()){
+            jumpRequested = true;
+        }
+    }
+
+
+    //ConsumJumpRequested라는 메서드를 기반으로 한번만 PlayerInputReader에 접근하여 jumpRequested를 읽고, 바로 그 값을 초기화 할 수 있게 함.
+    public bool ConsumeJumpRequested(){
+        bool requested = jumpRequested;
+        jumpRequested = false;
+        return requested;
+    }
+
+    //추후 cursorAiming 스크립트에서 사용하기 위해 mouse의 current.position을 읽어 마우스가 화면에 있는지 없는지를 반환하고 out을 통해 동시에 마우스 커서의 vector2값까지 읽음.
+    public bool TryGetPointerPosition(out Vector2 position){
+        var mouse = Mouse.current;
+
+        if(mouse == null){
+            position = Vector2.zero;
+            return false;
+        }
+        position = mouse.position.ReadValue();
+        return true;
+    }
+}
+
+//전반적인 코드 구현은 거의 안까먹고 하고, 하는 이유들도 정확히 잡는듯.
+//이걸 하고싶으면, 어떻게 구조를 만들어서 구현하는지 => 이 부분에 대해 집중했음.
